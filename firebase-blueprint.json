@@ -1,0 +1,377 @@
+{
+  "entities": {
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Private passenger contact profile isolated from public reads.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "defaultPickupLabel": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "fullName", "email", "phone", "defaultPickupLabel", "createdAt", "updatedAt"]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "Confirmed bus reservation with live bus location, reminder status, and passenger pickup coordinates.",
+      "type": "object",
+      "properties": {
+        "bookingId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "pnr": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 24,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "passengerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "driverUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "passengerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "passengerPhone": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 24
+        },
+        "passengerEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "originCity": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "destinationCity": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "originLat": { "type": "number" },
+        "originLng": { "type": "number" },
+        "destLat": { "type": "number" },
+        "destLng": { "type": "number" },
+        "startAddress": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "startLat": { "type": "number" },
+        "startLng": { "type": "number" },
+        "travelDate": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20,
+          "pattern": "^[0-9\\-]+$"
+        },
+        "tripId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "tripDateKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "operatorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "busNumber": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9\\- ]+$"
+        },
+        "busType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "departureTime": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 16
+        },
+        "arrivalTime": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 16
+        },
+        "departureIso": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 40
+        },
+        "durationLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 24
+        },
+        "boardingPoint": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "droppingPoint": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "seatNumbers": {
+          "type": "array"
+        },
+        "farePerSeat": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["upi", "card", "netbanking"]
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["paid", "refunded"]
+        },
+        "paymentRef": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 48,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "bookingStatus": {
+          "type": "string",
+          "enum": ["confirmed", "cancelled", "completed"]
+        },
+        "reminder60Sent": { "type": "boolean" },
+        "reminder30Sent": { "type": "boolean" },
+        "reminder15Sent": { "type": "boolean" },
+        "pickupStatus": {
+          "type": "string",
+          "enum": ["pending", "shared", "picked_up"]
+        },
+        "pickupLabel": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "pickupLandmark": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "pickupLat": { "type": "number" },
+        "pickupLng": { "type": "number" },
+        "busLat": { "type": "number" },
+        "busLng": { "type": "number" },
+        "busSpeedKmh": { "type": "number" },
+        "busProgress": { "type": "number" },
+        "busHeading": { "type": "number" },
+        "busStatusNote": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "bookingId",
+        "pnr",
+        "passengerUid",
+        "driverUid",
+        "passengerName",
+        "passengerPhone",
+        "passengerEmail",
+        "originCity",
+        "destinationCity",
+        "originLat",
+        "originLng",
+        "destLat",
+        "destLng",
+        "startAddress",
+        "startLat",
+        "startLng",
+        "travelDate",
+        "tripId",
+        "tripDateKey",
+        "operatorName",
+        "busNumber",
+        "busType",
+        "departureTime",
+        "arrivalTime",
+        "departureIso",
+        "durationLabel",
+        "boardingPoint",
+        "droppingPoint",
+        "seatNumbers",
+        "farePerSeat",
+        "totalAmount",
+        "paymentMethod",
+        "paymentStatus",
+        "paymentRef",
+        "bookingStatus",
+        "reminder60Sent",
+        "reminder30Sent",
+        "reminder15Sent",
+        "pickupStatus",
+        "pickupLabel",
+        "pickupLandmark",
+        "pickupLat",
+        "pickupLng",
+        "busLat",
+        "busLng",
+        "busSpeedKmh",
+        "busProgress",
+        "busHeading",
+        "busStatusNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TripNotification": {
+      "title": "TripNotification",
+      "description": "Immutable log entry for confirmation, 60-min, 30-min reminders, and 15-min pickup requests.",
+      "type": "object",
+      "properties": {
+        "notifId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["confirmation", "reminder_60", "reminder_30", "pickup_request_15", "pickup_shared", "driver_picked_up"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "trackingPath": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "senderUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["notifId", "kind", "title", "body", "trackingPath", "senderUid", "createdAt"]
+    },
+    "TripAvailability": {
+      "title": "TripAvailability",
+      "description": "Append-only seat reservation index for a specific trip and travel date.",
+      "type": "object",
+      "properties": {
+        "tripDateKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "tripId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "travelDate": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20,
+          "pattern": "^[0-9\\-]+$"
+        },
+        "bookedSeats": {
+          "type": "array"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["tripDateKey", "tripId", "travelDate", "bookedSeats", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/private/info": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Owner-only PII profile containing contact details and saved default pickup location."
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/Booking" },
+      "description": "Bookings readable and updatable strictly by the passenger or assigned driver."
+    },
+    "/bookings/{bookingId}/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/TripNotification" },
+      "description": "Immutable booking confirmation, 60/30-min reminders, and 15-min pickup notifications."
+    },
+    "/tripAvailability/{tripDateKey}": {
+      "schema": { "$ref": "#/entities/TripAvailability" },
+      "description": "Single-document append-only occupied seat ledger per trip and travel date."
+    }
+  }
+}

@@ -1,0 +1,277 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isBookingParticipant(data) {
+      return isSignedIn() && (data.passengerUid == request.auth.uid || data.driverUid == request.auth.uid);
+    }
+
+    function isValidLatLng(lat, lng) {
+      return lat is number && lat >= -90 && lat <= 90 && lng is number && lng >= -180 && lng <= 180;
+    }
+
+    function isValidUserPrivate(data) {
+      return data.keys().hasAll(['uid', 'fullName', 'email', 'phone', 'defaultPickupLabel', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'fullName', 'email', 'phone', 'defaultPickupLabel', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 100
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.phone is string && data.phone.size() <= 24
+        && data.defaultPickupLabel is string && data.defaultPickupLabel.size() <= 200
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function hasValidBookingKeys(data) {
+      let allowedKeys = [
+        'bookingId', 'pnr', 'passengerUid', 'driverUid',
+        'passengerName', 'passengerPhone', 'passengerEmail',
+        'originCity', 'destinationCity', 'originLat', 'originLng', 'destLat', 'destLng',
+        'startAddress', 'startLat', 'startLng',
+        'travelDate', 'tripId', 'tripDateKey',
+        'operatorName', 'busNumber', 'busType',
+        'departureTime', 'arrivalTime', 'departureIso', 'durationLabel',
+        'boardingPoint', 'droppingPoint', 'seatNumbers',
+        'farePerSeat', 'totalAmount', 'paymentMethod', 'paymentStatus', 'paymentRef',
+        'bookingStatus',
+        'reminder60Sent', 'reminder30Sent', 'reminder15Sent',
+        'pickupStatus', 'pickupLabel', 'pickupLandmark', 'pickupLat', 'pickupLng',
+        'busLat', 'busLng', 'busSpeedKmh', 'busProgress', 'busHeading', 'busStatusNote',
+        'createdAt', 'updatedAt'
+      ];
+      return data.keys().hasAll(allowedKeys) && data.keys().hasOnly(allowedKeys);
+    }
+
+    function isValidBookingIdentity(data) {
+      return isValidId(data.bookingId) && data.bookingId.size() <= 64
+        && data.pnr is string && data.pnr.size() >= 4 && data.pnr.size() <= 24 && data.pnr.matches('^[A-Z0-9-]+$')
+        && isValidId(data.passengerUid)
+        && isValidId(data.driverUid)
+        && data.passengerName is string && data.passengerName.size() >= 1 && data.passengerName.size() <= 100
+        && data.passengerPhone is string && data.passengerPhone.size() >= 6 && data.passengerPhone.size() <= 24
+        && data.passengerEmail is string && data.passengerEmail.size() >= 3 && data.passengerEmail.size() <= 160
+        && data.travelDate is string && data.travelDate.size() >= 8 && data.travelDate.size() <= 20 && data.travelDate.matches('^[0-9-]+$')
+        && isValidId(data.tripId) && data.tripId.size() <= 64
+        && isValidId(data.tripDateKey) && data.tripDateKey.size() <= 96
+        && data.operatorName is string && data.operatorName.size() >= 1 && data.operatorName.size() <= 100
+        && data.busNumber is string && data.busNumber.size() >= 3 && data.busNumber.size() <= 32 && data.busNumber.matches('^[A-Z0-9 -]+$')
+        && data.busType is string && data.busType.size() >= 1 && data.busType.size() <= 64;
+    }
+
+    function isValidBookingLocations(data) {
+      return data.originCity is string && data.originCity.size() >= 1 && data.originCity.size() <= 100
+        && data.destinationCity is string && data.destinationCity.size() >= 1 && data.destinationCity.size() <= 100
+        && isValidLatLng(data.originLat, data.originLng)
+        && isValidLatLng(data.destLat, data.destLng)
+        && data.startAddress is string && data.startAddress.size() <= 240
+        && isValidLatLng(data.startLat, data.startLng)
+        && data.boardingPoint is string && data.boardingPoint.size() >= 1 && data.boardingPoint.size() <= 160
+        && data.droppingPoint is string && data.droppingPoint.size() >= 1 && data.droppingPoint.size() <= 160
+        && data.pickupLabel is string && data.pickupLabel.size() <= 200
+        && data.pickupLandmark is string && data.pickupLandmark.size() <= 200
+        && isValidLatLng(data.pickupLat, data.pickupLng)
+        && isValidLatLng(data.busLat, data.busLng);
+    }
+
+    function isValidBookingState(data) {
+      return data.departureTime is string && data.departureTime.size() >= 4 && data.departureTime.size() <= 16
+        && data.arrivalTime is string && data.arrivalTime.size() >= 4 && data.arrivalTime.size() <= 16
+        && data.departureIso is string && data.departureIso.size() >= 10 && data.departureIso.size() <= 40
+        && data.durationLabel is string && data.durationLabel.size() >= 2 && data.durationLabel.size() <= 24
+        && data.seatNumbers is list && data.seatNumbers.size() >= 1 && data.seatNumbers.size() <= 6 && data.seatNumbers[0] is string
+        && data.farePerSeat is number && data.farePerSeat > 0 && data.farePerSeat <= 50000
+        && data.totalAmount is number && data.totalAmount > 0 && data.totalAmount <= 300000
+        && data.paymentMethod in ['upi', 'card', 'netbanking']
+        && data.paymentStatus in ['paid', 'refunded']
+        && data.paymentRef is string && data.paymentRef.size() >= 4 && data.paymentRef.size() <= 48 && data.paymentRef.matches('^[A-Z0-9-]+$')
+        && data.bookingStatus in ['confirmed', 'cancelled', 'completed']
+        && data.reminder60Sent is bool
+        && data.reminder30Sent is bool
+        && data.reminder15Sent is bool
+        && data.pickupStatus in ['pending', 'shared', 'picked_up']
+        && data.busSpeedKmh is number && data.busSpeedKmh >= 0 && data.busSpeedKmh <= 160
+        && data.busProgress is number && data.busProgress >= 0 && data.busProgress <= 1
+        && data.busHeading is number && data.busHeading >= 0 && data.busHeading <= 360
+        && data.busStatusNote is string && data.busStatusNote.size() <= 140
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBooking(data) {
+      return hasValidBookingKeys(data)
+        && isValidBookingIdentity(data)
+        && isValidBookingLocations(data)
+        && isValidBookingState(data);
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['notifId', 'kind', 'title', 'body', 'trackingPath', 'senderUid', 'createdAt'])
+        && data.keys().hasOnly(['notifId', 'kind', 'title', 'body', 'trackingPath', 'senderUid', 'createdAt'])
+        && isValidId(data.notifId) && data.notifId.size() <= 64
+        && data.kind in ['confirmation', 'reminder_60', 'reminder_30', 'pickup_request_15', 'pickup_shared', 'driver_picked_up']
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.body is string && data.body.size() >= 1 && data.body.size() <= 500
+        && data.trackingPath is string && data.trackingPath.size() <= 160
+        && isValidId(data.senderUid)
+        && data.senderUid == request.auth.uid
+        && data.createdAt is timestamp;
+    }
+
+    function isValidTripAvailability(data) {
+      return data.keys().hasAll(['tripDateKey', 'tripId', 'travelDate', 'bookedSeats', 'updatedAt'])
+        && data.keys().hasOnly(['tripDateKey', 'tripId', 'travelDate', 'bookedSeats', 'updatedAt'])
+        && isValidId(data.tripDateKey) && data.tripDateKey.size() <= 96
+        && isValidId(data.tripId) && data.tripId.size() <= 64
+        && data.travelDate is string && data.travelDate.size() >= 8 && data.travelDate.size() <= 20 && data.travelDate.matches('^[0-9-]+$')
+        && data.bookedSeats is list && data.bookedSeats.size() <= 48
+        && (data.bookedSeats.size() == 0 || data.bookedSeats[0] is string)
+        && data.updatedAt is timestamp;
+    }
+
+    function immutableBookingFieldsUnchanged() {
+      return incoming().bookingId == existing().bookingId
+        && incoming().pnr == existing().pnr
+        && incoming().passengerUid == existing().passengerUid
+        && incoming().driverUid == existing().driverUid
+        && incoming().tripId == existing().tripId
+        && incoming().tripDateKey == existing().tripDateKey
+        && incoming().busNumber == existing().busNumber
+        && incoming().seatNumbers == existing().seatNumbers
+        && incoming().totalAmount == existing().totalAmount
+        && incoming().farePerSeat == existing().farePerSeat
+        && incoming().createdAt == existing().createdAt;
+    }
+
+    match /users/{userId}/private/{docId} {
+      allow get: if isOwner(userId) && isValidId(userId) && docId == 'info';
+      allow list: if false;
+      allow create: if isEmailVerified()
+        && isOwner(userId)
+        && isValidId(userId)
+        && docId == 'info'
+        && isValidUserPrivate(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isEmailVerified()
+        && isOwner(userId)
+        && isValidId(userId)
+        && docId == 'info'
+        && isValidUserPrivate(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'phone', 'defaultPickupLabel', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    match /bookings/{bookingId} {
+      allow get: if isSignedIn() && isValidId(bookingId) && isBookingParticipant(existing());
+      allow list: if isSignedIn() && (
+        existing().passengerUid == request.auth.uid ||
+        existing().driverUid == request.auth.uid
+      );
+      allow create: if isEmailVerified()
+        && isValidId(bookingId)
+        && isValidBooking(incoming())
+        && incoming().bookingId == bookingId
+        && incoming().passengerUid == request.auth.uid
+        && incoming().bookingStatus == 'confirmed'
+        && incoming().paymentStatus == 'paid'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isEmailVerified()
+        && isValidId(bookingId)
+        && isValidBooking(incoming())
+        && isBookingParticipant(existing())
+        && existing().bookingStatus == 'confirmed'
+        && immutableBookingFieldsUnchanged()
+        && incoming().updatedAt == request.time
+        && (
+          (existing().passengerUid == request.auth.uid
+            && incoming().pickupStatus == 'shared'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['pickupStatus', 'pickupLabel', 'pickupLandmark', 'pickupLat', 'pickupLng', 'reminder15Sent', 'updatedAt'])) ||
+          (incoming().diff(existing()).affectedKeys().hasOnly(['reminder60Sent', 'reminder30Sent', 'reminder15Sent', 'updatedAt'])) ||
+          (existing().driverUid == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['busLat', 'busLng', 'busSpeedKmh', 'busProgress', 'busHeading', 'busStatusNote', 'updatedAt'])) ||
+          (existing().driverUid == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['pickupStatus', 'bookingStatus', 'busStatusNote', 'updatedAt'])) ||
+          (existing().passengerUid == request.auth.uid
+            && incoming().bookingStatus == 'cancelled'
+            && incoming().paymentStatus == 'refunded'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['bookingStatus', 'paymentStatus', 'updatedAt']))
+        );
+      allow delete: if false;
+
+      match /notifications/{notifId} {
+        allow get: if isSignedIn()
+          && isValidId(bookingId)
+          && isValidId(notifId)
+          && isBookingParticipant(get(/databases/$(database)/documents/bookings/$(bookingId)).data);
+        allow list: if isSignedIn()
+          && isValidId(bookingId)
+          && isBookingParticipant(get(/databases/$(database)/documents/bookings/$(bookingId)).data);
+        allow create: if isEmailVerified()
+          && isValidId(bookingId)
+          && isValidId(notifId)
+          && isValidNotification(incoming())
+          && incoming().notifId == notifId
+          && incoming().createdAt == request.time
+          && isBookingParticipant(get(/databases/$(database)/documents/bookings/$(bookingId)).data);
+        allow update, delete: if false;
+      }
+    }
+
+    match /tripAvailability/{tripDateKey} {
+      allow get: if isSignedIn() && isValidId(tripDateKey);
+      allow list: if false;
+      allow create: if isEmailVerified()
+        && isValidId(tripDateKey)
+        && isValidTripAvailability(incoming())
+        && incoming().tripDateKey == tripDateKey
+        && incoming().bookedSeats.size() <= 6
+        && incoming().updatedAt == request.time;
+      allow update: if isEmailVerified()
+        && isValidId(tripDateKey)
+        && isValidTripAvailability(incoming())
+        && incoming().tripDateKey == existing().tripDateKey
+        && incoming().tripId == existing().tripId
+        && incoming().travelDate == existing().travelDate
+        && incoming().bookedSeats.hasAll(existing().bookedSeats)
+        && incoming().bookedSeats.size() <= 48
+        && incoming().bookedSeats.size() >= existing().bookedSeats.size()
+        && (incoming().bookedSeats.size() - existing().bookedSeats.size()) <= 6
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['bookedSeats', 'updatedAt']);
+      allow delete: if false;
+    }
+  }
+}

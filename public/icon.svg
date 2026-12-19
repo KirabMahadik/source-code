@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="PK Travels">
+  <rect width="512" height="512" rx="96" fill="#FF7722" />
+  <rect x="112" y="108" width="288" height="272" rx="44" fill="#0F172A" />
+  <rect x="142" y="146" width="228" height="118" rx="18" fill="#FFFFFF" />
+  <rect x="166" y="294" width="52" height="28" rx="8" fill="#FF7722" />
+  <rect x="294" y="294" width="52" height="28" rx="8" fill="#FF7722" />
+  <rect x="142" y="376" width="54" height="32" rx="12" fill="#0F172A" />
+  <rect x="316" y="376" width="54" height="32" rx="12" fill="#0F172A" />
+  <text x="256" y="226" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-weight="800" font-size="68" fill="#0F172A">PK</text>
+</svg>

@@ -1,0 +1,6 @@
+{
+  "name": "PK Travels",
+  "description": "Book intercity buses with real-time seat selection, live GPS bus tracking links, automated 60/30-minute departure reminders, and 15-minute passenger pickup location sharing for drivers.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
